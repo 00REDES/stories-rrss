@@ -3,7 +3,7 @@
 Responde en castellano, con lenguaje sencillo: el usuario no es programador.
 
 App web (PWA) para hacer stories y stickers de Instagram con la identidad de CJS, OES y AJT sin Photoshop.
-Publicada en GitHub Pages: https://cjsocialista00.github.io/stories-rrss/ (repo CJSocialista00/stories-rrss,
+Publicada en GitHub Pages: https://00redes.github.io/stories-rrss/ (el repo se movió a la organización 00REDES; la dirección antigua cjsocialista00.github.io da 404; el remote local sigue en CJSocialista00 y GitHub redirige,
 rama main). Actualizar = commit + `git push` **solo cuando el usuario lo pida**.
 
 - Probar en local: `python devserver.py` (puerto 5500, también desde el móvil por la IP de la red).
@@ -14,6 +14,11 @@ rama main). Actualizar = commit + `git push` **solo cuando el usuario lo pida**.
 - En los stickers de ubicación NO hay color libre: solo los colores de la marca activa.
 - Interfaz sencilla: paneles únicos, sin controles redundantes, sin emojis ni degradados («plana de taller»).
 - Si dice que va lento: comprobar primero que se reinició el servidor y se recargó la página.
+
+- **Actualización automática (2026-11-30):** GitHub Pages pone caché de 10 min; `sw.js` pide siempre
+  con `cache:'no-cache'`, se registra con `updateViaCache:'none'`, busca versión al volver a primer plano y
+  recarga las pestañas abiertas al activarse una versión nueva. Para forzar actualización a todos: subir el
+  número de `CACHE_NAME` en `sw.js`.
 
 ## Comunidad (stickers y textos compartidos)
 
