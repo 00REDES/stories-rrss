@@ -103,7 +103,7 @@ export async function submitSticker(file, name, tags = [], brand) {
   });
   if (!up.ok) throw new Error('No se pudo subir la imagen');
 
-  const row = { type: 'sticker', name: name || null, image_path: path, brand_recolor: false, tags, brand: brand || null, status: 'visible' };
+  const row = { type: 'sticker', name: name || null, image_path: path, brand_recolor: true, tags, brand: brand || null, status: 'visible' };
   const ins = await fetch(`${REST}/community_items`, {
     method: 'POST',
     headers: { ...HEADERS, 'Content-Type': 'application/json', Prefer: 'return=minimal' },

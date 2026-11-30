@@ -567,15 +567,13 @@ async function applyAdHocDoc(doc) {
 
 // Sticker de la comunidad: se registra con su tamaño real (hace falta para
 // el lienzo) y se abre con el mismo panel/descarga que los stickers oficiales.
-// Los PNG que sube la gente se descargan siempre con sus colores originales (nada de
-// recoloreado automático, aunque la fila antigua diga brand_recolor = true).
 async function openCommunitySticker(item) {
   const src = publicImageUrl(item.image_path);
   try {
     const img = await loadImg(src);
     registerCommunityItem({
       key: item.id, label: item.name || 'Sticker de la comunidad', src,
-      width: img.naturalWidth, height: img.naturalHeight, recolor: false, noPad: item.type === 'fondo',
+      width: img.naturalWidth, height: img.naturalHeight, recolor: item.brand_recolor !== false, noPad: item.type === 'fondo',
     });
     home.hide();
     await applyAdHocDoc(buildGalleryDoc('community', item.id));

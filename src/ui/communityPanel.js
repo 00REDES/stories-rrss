@@ -1,4 +1,6 @@
 import { fetchCommunityStickers, fetchCommunityTexts, fetchCommunityBackgrounds, fetchTags, submitSticker, submitBackground, publicImageUrl, CAMPAIGNS, campaignTag } from '../lib/community.js';
+import { recolorThumb } from '../lib/recolor.js';
+import { brandColors } from '../engine/fontSets.js';
 import { icon } from './icons.js';
 
 function el(tag, cls, text) {
@@ -69,7 +71,7 @@ function renderStickers(container, { onPick, brand, campaign = null }) {
 
   function buildUploadForm() {
     const g = el('div', 'prop-group');
-    g.appendChild(el('p', 'hint', 'Sube tu sticker en PNG con fondo transparente. Se descarga siempre con sus colores originales (no se cambia al color de la marca).'));
+    g.appendChild(el('p', 'hint', 'Sube un dibujo plano, de un solo color y con fondo transparente, para que se recoloree bien (PNG).'));
 
     const fileInput = document.createElement('input');
     fileInput.type = 'file';
@@ -226,6 +228,9 @@ function renderStickers(container, { onPick, brand, campaign = null }) {
       const src = publicImageUrl(item.image_path);
       img.src = src;
       img.alt = item.name || 'Sticker de la comunidad';
+      if (item.brand_recolor !== false) {
+        recolorThumb(src, brandColors()[0].hex, 300).then((url) => { img.src = url; }).catch(() => {});
+      }
       const label = document.createElement('span');
       label.textContent = item.name || formatDate(item.created_at);
       b.appendChild(img);
