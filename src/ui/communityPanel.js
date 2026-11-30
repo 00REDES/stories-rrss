@@ -1,6 +1,4 @@
 import { fetchCommunityStickers, fetchCommunityTexts, fetchCommunityBackgrounds, fetchTags, submitSticker, submitBackground, publicImageUrl, CAMPAIGNS, campaignTag } from '../lib/community.js';
-import { recolorThumb } from '../lib/recolor.js';
-import { brandColors } from '../engine/fontSets.js';
 import { icon } from './icons.js';
 
 function el(tag, cls, text) {
@@ -19,6 +17,21 @@ function menuRow({ title, hint }, onClick) {
   b.querySelector('small').textContent = hint;
   b.addEventListener('click', onClick);
   return b;
+}
+
+// true si ningún píxel del PNG es transparente (se verá con fondo)
+async function isFullyOpaque(file) {
+  try {
+    const bmp = await createImageBitmap(file);
+    const c = document.createElement('canvas');
+    c.width = Math.min(bmp.width, 400);
+    c.height = Math.max(1, Math.round(bmp.height * c.width / bmp.width));
+    const ctx = c.getContext('2d');
+    ctx.drawImage(bmp, 0, 0, c.width, c.height);
+    const d = ctx.getImageData(0, 0, c.width, c.height).data;
+    for (let i = 3; i < d.length; i += 4) if (d[i] < 255) return false;
+    return true;
+  } catch { return false; }
 }
 
 function formatDate(iso) {
@@ -56,7 +69,7 @@ function renderStickers(container, { onPick, brand, campaign = null }) {
 
   function buildUploadForm() {
     const g = el('div', 'prop-group');
-    g.appendChild(el('p', 'hint', 'Sube un dibujo plano, de un solo color y con fondo transparente, para que se recoloree bien (PNG).'));
+    g.appendChild(el('p', 'hint', 'Sube tu sticker en PNG con fondo transparente. Se descarga siempre con sus colores originales (no se cambia al color de la marca).'));
 
     const fileInput = document.createElement('input');
     fileInput.type = 'file';
@@ -128,6 +141,7 @@ function renderStickers(container, { onPick, brand, campaign = null }) {
     submitBtn.addEventListener('click', async () => {
       const file = fileInput.files[0];
       if (!file) { alert('Elige un archivo PNG.'); return; }
+      if (await isFullyOpaque(file) && !confirm('Este PNG no tiene transparencia: se verá con fondo (por ejemplo blanco) alrededor del dibujo. ¿Publicarlo igualmente?')) return;
       submitBtn.disabled = true;
       submitBtn.textContent = 'Publicando…';
       try {
@@ -212,9 +226,6 @@ function renderStickers(container, { onPick, brand, campaign = null }) {
       const src = publicImageUrl(item.image_path);
       img.src = src;
       img.alt = item.name || 'Sticker de la comunidad';
-      if (item.brand_recolor !== false) {
-        recolorThumb(src, brandColors()[0].hex, 300).then((url) => { img.src = url; }).catch(() => {});
-      }
       const label = document.createElement('span');
       label.textContent = item.name || formatDate(item.created_at);
       b.appendChild(img);

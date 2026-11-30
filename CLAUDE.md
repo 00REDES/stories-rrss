@@ -51,6 +51,10 @@ fila y, si procede, el archivo del Storage).
   `CAMPAIGNS` (`src/lib/community.js`) y su carpeta en `src/ui/home.js`; para una campaña nueva hay que
   añadir las dos cosas. Salen como botones de filtro (con su nombre) en Comunidad → Stickers, antes que las etiquetas normales.
 
+- **Stickers subidos a la comunidad NO se recolorean** (decisión del usuario, 2026-11-30): se descargan con sus colores originales
+  (`recolor: false` en `openCommunitySticker`, también para filas antiguas con `brand_recolor = true`; las nuevas se guardan con
+  `false`). Al subir, si el PNG no tiene ni un píxel transparente, se avisa (`isFullyOpaque` en `communityPanel.js`).
+
 ## Sombra, degradado y margen de stickers
 
 - **Sombra difusa** (opcional, en textos, logos y stickers): `src/engine/shadow.js` (valores y capas que la
