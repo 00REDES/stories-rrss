@@ -49,7 +49,7 @@ fila y, si procede, el archivo del Storage).
   etiqueta especial `campana:<clave>` en `tags` (sin tocar Supabase) y el sticker sale también en
   Stickers → Temáticos → <campaña> → «Stickers de la comunidad» (todas las marcas). Las campañas están en
   `CAMPAIGNS` (`src/lib/community.js`) y su carpeta en `src/ui/home.js`; para una campaña nueva hay que
-  añadir las dos cosas. Estas etiquetas no salen en el filtro normal de etiquetas.
+  añadir las dos cosas. Salen como botones de filtro (con su nombre) en Comunidad → Stickers, antes que las etiquetas normales.
 
 ## Sombra, degradado y margen de stickers
 

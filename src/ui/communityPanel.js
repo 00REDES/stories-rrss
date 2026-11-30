@@ -178,7 +178,7 @@ function renderStickers(container, { onPick, brand, campaign = null }) {
       container.appendChild(allToggle);
     }
 
-    if (tags.length && !campaign) {
+    if (!campaign) {
       const chips = el('div', 'toggle-row wrap');
       const allBtn = document.createElement('button');
       allBtn.type = 'button';
@@ -186,12 +186,13 @@ function renderStickers(container, { onPick, brand, campaign = null }) {
       if (!activeTag) allBtn.classList.add('active');
       allBtn.addEventListener('click', () => { activeTag = null; load(); });
       chips.appendChild(allBtn);
-      tags.forEach((t) => {
+      // primero las campañas (etiqueta interna campana:<clave>, se muestra su nombre) y luego las etiquetas normales
+      [...CAMPAIGNS.map((c) => ({ value: campaignTag(c.key), label: c.name })), ...tags.map((t) => ({ value: t, label: t }))].forEach(({ value, label }) => {
         const b = document.createElement('button');
         b.type = 'button';
-        b.textContent = t;
-        if (activeTag === t) b.classList.add('active');
-        b.addEventListener('click', () => { activeTag = t; load(); });
+        b.textContent = label;
+        if (activeTag === value) b.classList.add('active');
+        b.addEventListener('click', () => { activeTag = value; load(); });
         chips.appendChild(b);
       });
       container.appendChild(chips);
