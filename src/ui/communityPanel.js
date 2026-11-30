@@ -1,4 +1,4 @@
-import { fetchCommunityStickers, fetchCommunityTexts, fetchCommunityBackgrounds, fetchTags, submitSticker, submitBackground, publicImageUrl } from '../lib/community.js';
+import { fetchCommunityStickers, fetchCommunityTexts, fetchCommunityBackgrounds, fetchTags, submitSticker, submitBackground, publicImageUrl, CAMPAIGNS, campaignTag } from '../lib/community.js';
 import { recolorThumb } from '../lib/recolor.js';
 import { brandColors } from '../engine/fontSets.js';
 import { icon } from './icons.js';
@@ -40,9 +40,11 @@ function renderTexts(container, { onPick }) {
   });
 }
 
-function renderStickers(container, { onPick, brand }) {
-  let activeTag = null;
-  let showAll = false;
+// campaign (clave, opcional): lista solo los stickers de esa campaña, de todas
+// las marcas, y el formulario de subida la lleva ya marcada.
+function renderStickers(container, { onPick, brand, campaign = null }) {
+  let activeTag = campaign ? campaignTag(campaign) : null;
+  let showAll = !!campaign;
   let view = 'grid';
   let stickers = [];
   let tags = [];
@@ -66,6 +68,25 @@ function renderStickers(container, { onPick, brand }) {
     nameInput.placeholder = 'Nombre (opcional)';
     nameInput.style.cssText = 'width:100%;margin-top:10px';
     g.appendChild(nameInput);
+
+    // Etiqueta de campaña (opcional): además de la lista normal, el sticker sale
+    // en la carpeta de esa campaña (Stickers → Temáticos)
+    let chosenCampaign = campaign || null;
+    g.appendChild(el('p', 'hint', 'Etiqueta de campaña (opcional): aparecerá también en los stickers de esa campaña.'));
+    const campWrap = el('div', 'toggle-row wrap');
+    function paintCampaigns() {
+      campWrap.innerHTML = '';
+      CAMPAIGNS.forEach((c) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = c.name;
+        if (chosenCampaign === c.key) b.classList.add('active');
+        b.addEventListener('click', () => { chosenCampaign = chosenCampaign === c.key ? null : c.key; paintCampaigns(); });
+        campWrap.appendChild(b);
+      });
+    }
+    paintCampaigns();
+    g.appendChild(campWrap);
 
     const selected = new Set();
     const tagWrap = el('div', 'toggle-row wrap');
@@ -110,7 +131,7 @@ function renderStickers(container, { onPick, brand }) {
       submitBtn.disabled = true;
       submitBtn.textContent = 'Publicando…';
       try {
-        await submitSticker(file, nameInput.value.trim(), [...selected], brand);
+        await submitSticker(file, nameInput.value.trim(), [...selected, ...(chosenCampaign ? [campaignTag(chosenCampaign)] : [])], brand);
         alert('Publicado, ya lo puede ver todo el mundo.');
         view = 'grid';
         await load();
@@ -147,15 +168,17 @@ function renderStickers(container, { onPick, brand }) {
 
     if (view === 'upload') { container.appendChild(buildUploadForm()); return; }
 
-    const allToggle = document.createElement('button');
-    allToggle.type = 'button';
-    allToggle.className = 'btn small' + (showAll ? ' active' : '');
-    allToggle.style.cssText = 'width:100%;margin-bottom:10px';
-    allToggle.textContent = showAll ? 'Mostrando todas las marcas' : 'Mostrar todos (otras marcas también)';
-    allToggle.addEventListener('click', () => { showAll = !showAll; load(); });
-    container.appendChild(allToggle);
+    const allToggle = campaign ? null : document.createElement('button');
+    if (allToggle) {
+      allToggle.type = 'button';
+      allToggle.className = 'btn small' + (showAll ? ' active' : '');
+      allToggle.style.cssText = 'width:100%;margin-bottom:10px';
+      allToggle.textContent = showAll ? 'Mostrando todas las marcas' : 'Mostrar todos (otras marcas también)';
+      allToggle.addEventListener('click', () => { showAll = !showAll; load(); });
+      container.appendChild(allToggle);
+    }
 
-    if (tags.length) {
+    if (tags.length && !campaign) {
       const chips = el('div', 'toggle-row wrap');
       const allBtn = document.createElement('button');
       allBtn.type = 'button';
@@ -175,7 +198,7 @@ function renderStickers(container, { onPick, brand }) {
     }
 
     if (!stickers.length) {
-      container.appendChild(el('p', 'hint', 'Todavía no hay stickers con esta etiqueta.'));
+      container.appendChild(el('p', 'hint', campaign ? 'Todavía no hay stickers de la comunidad en esta campaña. Sube el primero con el botón de arriba.' : 'Todavía no hay stickers con esta etiqueta.'));
       return;
     }
 
@@ -304,8 +327,8 @@ function renderBackgrounds(container, { onPick, startView = 'grid' }) {
 }
 
 // kind: 'stickers' | 'texts' | 'backgrounds' | 'backgroundsUpload'
-export function renderCommunitySection(container, { kind, onPickSticker, onPickText, brand }) {
+export function renderCommunitySection(container, { kind, onPickSticker, onPickText, brand, campaign }) {
   if (kind === 'texts') renderTexts(container, { onPick: onPickText });
   else if (kind === 'backgrounds' || kind === 'backgroundsUpload') renderBackgrounds(container, { onPick: onPickSticker, startView: kind === 'backgroundsUpload' ? 'upload' : 'grid' });
-  else renderStickers(container, { onPick: onPickSticker, brand });
+  else renderStickers(container, { onPick: onPickSticker, brand, campaign });
 }

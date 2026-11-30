@@ -25,6 +25,18 @@ async function getJSON(url) {
   return res.json();
 }
 
+// Campañas con carpeta propia en Stickers → Temáticos. Un sticker de la
+// comunidad pertenece a una campaña si lleva la etiqueta especial
+// «campana:<clave>» (así no hace falta tocar la base de datos). Para una campaña
+// nueva: añadirla aquí y su carpeta en ui/home.js.
+export const CAMPAIGNS = [
+  { key: 'huelga11n', name: 'Huelga General 11N' },
+  { key: 'niUnPasoAtras', name: 'Ni un paso atrás' },
+];
+const CAMPAIGN_PREFIX = 'campana:';
+export const campaignTag = (key) => `${CAMPAIGN_PREFIX}${key}`;
+export const isCampaignTag = (t) => typeof t === 'string' && t.startsWith(CAMPAIGN_PREFIX);
+
 export function publicImageUrl(path) {
   return `${STORAGE}/object/public/community/${path}`;
 }
@@ -34,7 +46,7 @@ export function publicImageUrl(path) {
 // los que valen para cualquier marca (brand=null). Sin red, devuelve la
 // última lista conocida (cache local).
 export async function fetchCommunityStickers(tag, brand, allBrands) {
-  const tagFilter = tag ? `&tags=cs.{${encodeURIComponent(tag)}}` : '';
+  const tagFilter = tag ? `&tags=cs.${encodeURIComponent(`{"${tag}"}`)}` : '';
   const brandFilter = brand && !allBrands ? `&or=(brand.eq.${encodeURIComponent(brand)},brand.is.null)` : '';
   try {
     const rows = await getJSON(`${REST}/community_items?type=eq.sticker&status=eq.visible&order=created_at.desc${tagFilter}${brandFilter}`);
@@ -69,7 +81,7 @@ export async function fetchCommunityBackgrounds() {
 export async function fetchTags() {
   try {
     const rows = await getJSON(`${REST}/community_tags?select=name&order=name.asc`);
-    const names = rows.map((r) => r.name);
+    const names = rows.map((r) => r.name).filter((n) => !isCampaignTag(n));
     writeCache({ tags: names });
     return names;
   } catch {
@@ -101,7 +113,8 @@ export async function submitSticker(file, name, tags = [], brand) {
 
   // etiquetas nuevas: se añaden a la lista compartida para que aparezcan en
   // el buscador y el desplegable la próxima vez (duplicados se ignoran)
-  await Promise.all(tags.map((t) => fetch(`${REST}/community_tags`, {
+  // (las etiquetas de campaña no entran en esa lista: se gestionan en el código)
+  await Promise.all(tags.filter((t) => !isCampaignTag(t)).map((t) => fetch(`${REST}/community_tags`, {
     method: 'POST',
     headers: { ...HEADERS, 'Content-Type': 'application/json', Prefer: 'resolution=ignore-duplicates,return=minimal' },
     body: JSON.stringify({ name: t }),
