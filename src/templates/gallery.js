@@ -51,6 +51,17 @@ export const GALLERIES = {
       { key: 'fondo-vertical', label: 'FONDO VERTICAL 9:16', src: './assets/stickers/huelga11n/fondo-vertical.png', width: 1080, height: 1980, recolor: false, noPad: true },
     ],
   },
+  // Campaña «Ni un paso atrás»: stickers en sus colores originales (rojo de la
+  // campaña), para todas las marcas, sin recolorear.
+  niUnPasoAtras: {
+    title: 'Ni un paso atrás',
+    zipName: 'stickers_ni_un_paso_atras.zip',
+    items: [
+      { key: 'pancarta', label: 'Pancarta · ¡Ni un paso atrás!', src: './assets/stickers/ni-un-paso-atras/pancarta-vertical.png', width: 1780, height: 1997 },
+      { key: 'mano-blanco', label: 'Mano y serpiente · blanco', src: './assets/stickers/ni-un-paso-atras/mano-serpiente-blanco.png', width: 908, height: 1092 },
+      { key: 'mano-negro', label: 'Mano y serpiente · negro', src: './assets/stickers/ni-un-paso-atras/mano-serpiente-negro.png', width: 908, height: 1092, lightPreview: true },
+    ],
+  },
 };
 
 // Todo lo que se descarga con transparencia es un sticker y sale con un margen
