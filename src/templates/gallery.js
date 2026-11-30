@@ -2,7 +2,7 @@ import { makeImageLayer } from '../engine/layerFactory.js';
 
 // Galerías de stickers ya hechos (no editables): la app solo los muestra y
 // permite descargar el archivo ORIGINAL. Para añadir uno nuevo basta con
-// dejar el PNG en assets/stickers/<galería>/ y añadir aquí una línea con su
+// dejar el PNG en assets/stickers/<galería>/ y añadir aquí una línea con su (SIN noPad: todo sticker lleva margen, ver lib/pad.js)
 // tamaño real en píxeles.
 export const GALLERIES = {
   militar: {

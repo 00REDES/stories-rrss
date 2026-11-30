@@ -55,6 +55,13 @@ fila y, si procede, el archivo del Storage).
   descarga con transparencia es un sticker (logos incluidos). Solo el fondo vertical, que es opaco, lleva
   `noPad: true` en `gallery.js` y se descarga tal cual.
 
+- **REGLA FIJA (2026-11-30): todo sticker nuevo que se incorpore a la app —de cualquier galería, campaña,
+  logo o de la comunidad— debe descargarse con ese margen transparente.** Al añadir uno a `GALLERIES`
+  (`gallery.js`) NO se pone `noPad`; ese flag es solo para piezas opacas (fondos). Antes de dar por
+  terminada la incorporación, comprobar que no lleva `noPad` y que el PNG sale con margen (campaña
+  «Ni un paso atrás» comprobada: lienzo cuadrado, mín. 120 px / 66 px de margen). Los PNG se recortan al
+  dibujo antes de guardarlos en `assets/stickers/<galería>/`.
+
 ## Fondos de la comunidad
 
 Inicio → «Fondos»: el degradado de legibilidad va SIEMPRE el primero (orden pedido por el usuario), después
